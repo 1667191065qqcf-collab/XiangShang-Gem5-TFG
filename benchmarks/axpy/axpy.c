@@ -3,7 +3,6 @@
 * Author: Jesus Labarta
 * Barcelona Supercomputing Center
 *************************************************************************/
-
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
