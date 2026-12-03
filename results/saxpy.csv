@@ -1,0 +1,8 @@
+benchmark,variant,n,simInsts,numCycles,VectorConfig,status
+SAXPY,scalar,8192,57355,9777,0,reported-earlier-reproduction-pending
+SAXPY,vector_original,8192,2571,9324,256,reported-earlier-reproduction-pending
+SAXPY,vector_optimized_lmul8,8192,2081,4707,1,reported-earlier-reproduction-pending
+SAXPY,vector_optimized_lmul4,8192,,8502,,reported-earlier-reproduction-pending
+SAXPY,vector_optimized_lmul2,8192,,10437,,reported-earlier-reproduction-pending
+SAXPY,vector_optimized_lmul1,8192,,20666,,reported-earlier-reproduction-pending
+SAXPY,vector_optimized_1_simd_port,8192,,5101,,reported-earlier-reproduction-pending
