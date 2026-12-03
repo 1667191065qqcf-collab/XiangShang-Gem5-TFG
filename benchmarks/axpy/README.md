@@ -1,5 +1,7 @@
 #FLUJO DE TRABAJO AXPY
 
+AXPY ORIGINAL DELIMITADA CON ROI 
+
 1: Código fuente de AXPY: /home/dani/riscv-vectorized-benchmark-suite/_axpy/src/ 
 
 2: Definir ROI (zona de interest) en main.c
@@ -59,7 +61,7 @@ cd ~/GEM5
     -d m5out/axpy-scalar-recheck-1k \
     configs/example/se.py \
     --cmd=/home/dani/TFG-GEM5/bin/axpy_scalar \
-    --options="1" \ # Cambiando el valor 1 a 8, analizamos los distintos N. Referencia:main.c
+    --options="1" \ # Cambiando el valor 1 a 8, analizamos los distintos N. Ver:main.c
     --cpu-type=RiscvO3CPU
 
 # Simulación vectorial
@@ -70,6 +72,33 @@ cd ~/GEM5
     --options="1" \
     --cpu-type=RiscvO3CPU
 ```
+5: Extracción de estadísticas 
+
+```bash
+cd ~/GEM5
+
+# Comparar las estadísticas de AXPY escalar y vectorial
+for version in scalar vector; do
+
+    echo "===== AXPY $version (N=1024) ====="
+
+    awk '
+    # Contar los bloques de estadísticas de GEM5
+    /Begin Simulation Statistics/ { bloque++ }
+
+    # Extraer los datos del segundo bloque (ROI)
+    bloque == 2 &&
+    $1 ~ /^(simInsts|system.cpu.numCycles|system.cpu.cpi|system.cpu.ipc)$/ {
+        print $1, $2
+    }
+    ' "m5out/axpy-${version}-recheck-1k/stats.txt"
+
+done
+
+```
+
+
+
 
 
 
