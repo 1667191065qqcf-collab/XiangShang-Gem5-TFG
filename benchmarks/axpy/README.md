@@ -178,6 +178,6 @@ En el AXPY vectorial original, la longitud vectorial (VL) se configuraba dentro 
 
 Sin embargo, sigue siendo mucho mayor que los ciclos de la versión escalar (Aproximadamente 4 veces).
 
+<img width="1119" height="769" alt="image" src="https://github.com/user-attachments/assets/add12f18-728c-4433-8ec5-62b4a26f7b82" />
 
-<img width="1024" height="743" alt="image" src="https://github.com/user-attachments/assets/6d1053a8-1460-4cda-bbd5-490e75e63359" />
 
