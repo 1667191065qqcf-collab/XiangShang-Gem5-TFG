@@ -2,7 +2,7 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <math.h>
-
+ 
 #define N 1000
 
 float input[N] = {-0.4325648115282207, -1.6655843782380970, 0.1253323064748307,
