@@ -152,13 +152,25 @@ $1 ~ /^(simInsts|system.cpu.numCycles|system.cpu.cpi|system.cpu.ipc)$/ {
 }
 ' m5out/axpy-optimized-1k/stats.txt
 
-``` 
+```
 
+## Tabla comparativa de resultados (ROI)
 
+Resultados obtenidos en XiangShan-GEM5 utilizando `RiscvO3CPU`. Las estadísticas corresponden al **segundo bloque** de `stats.txt` (región de interés delimitada mediante `m5_reset_stats` y `m5_dump_stats`).
 
+| N (elementos) | Versión | Instrucciones (`simInsts`) | Ciclos (`numCycles`) | CPI | IPC |
+|---:|---|---:|---:|---:|---:|
+| 1.024 | Escalar original | 7.182 | 1.292 | 0,179894 | 5,558824 |
+| 1.024 | Vectorial original | 5.659 | 14.462 | 2,555575 | 0,391301 |
+| 1.024 | Vectorial optimizado | 5.154 | 5.187 | 1,006403 | 0,993638 |
+| 2.048 | Escalar original | 14.350 | 2.488 | 0,173380 | 5,767685 |
+| 2.048 | Vectorial original | 11.291 | 28.939 | 2,563015 | 0,390166 |
+| 2.048 | Vectorial optimizado | 10.274 | 10.307 | 1,003212 | 0,996798 |
+| 4.096 | Escalar original | 28.686 | 4.955 | 0,172732 | 5,789304 |
+| 4.096 | Vectorial original | 22.555 | 58.837 | 2,608601 | 0,383347 |
+| 4.096 | Vectorial optimizado | 20.514 | 20.787 | 1,013308 | 0,986867 |
+| 8.192 | Escalar original | 57.358 | 10.589 | 0,184612 | 5,416753 |
+| 8.192 | Vectorial original | 45.083 | 115.658 | 2,565446 | 0,389796 |
+| 8.192 | Vectorial optimizado | 40.994 | 41.175 | 1,004415 | 0,995604 |
 
-
-
-
-
-
+**Observaciones:** para N = 8.192, la optimización reduce los ciclos vectoriales de **115.658 a 41.175** (reducción del **64,40 %**; *speedup* frente al vectorial original de **2,81×**). El número de instrucciones `VectorConfig` comprometidas pasa de **4.096 a 1**. La versión optimizada aún requiere más ciclos que la escalar. La optimización reutiliza `VLMAX` fuera del bucle; el ROI permanece en el mismo `main.c` para todas las versiones.
