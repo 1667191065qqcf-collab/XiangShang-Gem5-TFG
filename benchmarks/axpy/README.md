@@ -1,6 +1,6 @@
 ## Flujo de trabajo 
 
-##AXPY ORGINA DELIMITADA CON ROI: AXPY.C
+## AXPY ORGINA DELIMITADA CON ROI: AXPY.C
 
 Código fuente de AXPY: /home/dani/riscv-vectorized-benchmark-suite/_axpy/src/ 
 Resultado de las estadísticas: ~/GEM5/m5out/ 
@@ -97,7 +97,7 @@ for version in scalar vector; do
 done
 
 ```
-##AXPY OPTMIZADA CON ROI: Axpy_optimized.c
+## AXPY OPTMIZADA CON ROI: Axpy_optimized.c
 
 1: Compilar versión vectorial optimizado
 
