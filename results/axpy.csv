@@ -1,0 +1,4 @@
+benchmark,variant,n,simInsts,numCycles,status
+AXPY,scalar,8192,57358,10689,recorded-in-thesis-log
+AXPY,vector_original,8192,45083,115658,recorded-in-thesis-log
+AXPY,vector_optimized,8192,36898,41259,reported-earlier-source-and-reproduction-pending
