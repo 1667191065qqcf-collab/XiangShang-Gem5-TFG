@@ -156,7 +156,7 @@ $1 ~ /^(simInsts|system.cpu.numCycles|system.cpu.cpi|system.cpu.ipc)$/ {
 
 ## Tabla comparativa de resultados (ROI)
 
-Resultados obtenidos en XiangShan-GEM5 utilizando `RiscvO3CPU`. Las estadísticas corresponden al **segundo bloque** de `stats.txt` (región de interés delimitada mediante `m5_reset_stats` y `m5_dump_stats`).
+Resultados obtenidos en XiangShan-GEM5 utilizando `RiscvO3CPU`. 
 
 | N (elementos) | Versión | Instrucciones (`simInsts`) | Ciclos (`numCycles`) | CPI | IPC |
 |---:|---|---:|---:|---:|---:|
@@ -173,4 +173,7 @@ Resultados obtenidos en XiangShan-GEM5 utilizando `RiscvO3CPU`. Las estadística
 | 8.192 | Vectorial original | 45.083 | 115.658 | 2,565446 | 0,389796 |
 | 8.192 | Vectorial optimizado | 40.994 | 41.175 | 1,004415 | 0,995604 |
 
-**Observaciones:** para N = 8.192, la optimización reduce los ciclos vectoriales de **115.658 a 41.175** (reducción del **64,40 %**; *speedup* frente al vectorial original de **2,81×**). El número de instrucciones `VectorConfig` comprometidas pasa de **4.096 a 1**. La versión optimizada aún requiere más ciclos que la escalar. La optimización reutiliza `VLMAX` fuera del bucle; el ROI permanece en el mismo `main.c` para todas las versiones.
+**Observaciones:** 
+En el AXPY vectorial original, la longitud vectorial (VL) se configuraba dentro del bucle mediante la instrucción vsetvl, es decir, cada vez que el procesador ejecutaba una iteración, volvía a calcular y configurar cuántos elementos podía procesar simultáneamente. Lo que hemos hecho es sacar esa configuración fuera del bucle, utilizando vsetvlmax para establecer una vez la longitud vectorial máxima (VLMAX) y reutilizarla en todas las iteraciones completas. De esta manera, evitamos repetir innecesariamente la misma operación. Para N = 8192, hemos conseguido reducir las instrucciones de configuración vectorial (VectorConfig) de 4096 a solo 1, lo que ha permitido disminuir los ciclos de ejecución de 115.658 a 41.175, una reducción del 64,4 %. Esto demuestra que la configuración repetitiva de la longitud vectorial estaba perjudicando considerablemente el rendimiento de AXPY en nuestra simulación.
+
+Sin embargo, sigue siendo mucho mayor que los ciclos de la versión escalar (Aproximadamente 4 veces).
