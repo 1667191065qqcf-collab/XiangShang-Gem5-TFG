@@ -1,0 +1,23 @@
+# gem5 build and simulation products
+m5out/
+**/m5out/
+build/
+**/runs/
+*.o
+*.a
+*.so
+*.elf
+*.bin
+*.out
+*.log
+
+# Python / local tools
+__pycache__/
+*.pyc
+.venv/
+.vscode/
+.idea/
+.DS_Store
+
+# Keep reviewed CSV summaries; raw large runs remain local
+results/raw/
