@@ -48,6 +48,30 @@ riscv64-linux-gnu-gcc \
     "$HOME/GEM5/util/m5/build/riscv/out/libm5.a" \
     -lm \
     -o ~/TFG-GEM5/bin/axpy_vector
-``` 
+```
+4: Simulación con distintos N elementos (1024-2048-4096-8192)
+
+```bash
+cd ~/GEM5
+
+# Simulación escalar
+./build/RISCV/gem5.opt \
+    -d m5out/axpy-scalar-recheck-1k \
+    configs/example/se.py \
+    --cmd=/home/dani/TFG-GEM5/bin/axpy_scalar \
+    --options="1" \ # Cambiando el valor 1 a 8, analizamos los distintos N. Referencia:main.c
+    --cpu-type=RiscvO3CPU
+
+# Simulación vectorial
+./build/RISCV/gem5.opt \
+    -d m5out/axpy-vector-recheck-1k \
+    configs/example/se.py \
+    --cmd=/home/dani/TFG-GEM5/bin/axpy_vector \
+    --options="1" \
+    --cpu-type=RiscvO3CPU
+```
+
+
+
 
 
