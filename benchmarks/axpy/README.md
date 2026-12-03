@@ -1,10 +1,11 @@
 #FLUJO DE TRABAJO AXPY
 
-AXPY ORIGINAL DELIMITADA CON ROI 
+AXPY ORIGINAL DELIMITADA CON ROI: axpy.c
 
-1: Código fuente de AXPY: /home/dani/riscv-vectorized-benchmark-suite/_axpy/src/ 
+Código fuente de AXPY: /home/dani/riscv-vectorized-benchmark-suite/_axpy/src/ 
+Resultado de las estadísticas: ~/GEM5/m5out/ 
 
-2: Definir ROI (zona de interest) en main.c
+Definir ROI (zona de interest) en main.c. (Común para original y optimizado)
 
 ```bash
 int main() {
@@ -23,7 +24,7 @@ int main() {
 
 ```
 
-3: Compilar AXPY Escalar y Vectorial:
+1: Compilar AXPY Escalar y Vectorial
 
 ```bash                       
 
@@ -51,7 +52,7 @@ riscv64-linux-gnu-gcc \
     -lm \
     -o ~/TFG-GEM5/bin/axpy_vector
 ```
-4: Simulación con distintos N elementos (1024-2048-4096-8192)
+2: Simulación con distintos N elementos (1024-2048-4096-8192)
 
 ```bash
 cd ~/GEM5
@@ -72,7 +73,7 @@ cd ~/GEM5
     --options="1" \
     --cpu-type=RiscvO3CPU
 ```
-5: Extracción de estadísticas 
+3: Extracción de estadísticas 
 
 ```bash
 cd ~/GEM5
@@ -96,6 +97,63 @@ for version in scalar vector; do
 done
 
 ```
+AXPY vectorial optimizado con ROI: Axpy_optimized.c
+
+1: Compilar versión vectorial optimizado
+
+```bash
+# Entrar en el repositorio RiVEC
+cd ~/riscv-vectorized-benchmark-suite
+
+# Crear el directorio de ejecutables si no existe
+mkdir -p ~/TFG-GEM5/bin
+
+# Compilar AXPY vectorial optimizado con soporte ROI
+riscv64-linux-gnu-gcc \
+    -march=rv64gcv -mabi=lp64d -O2 -static \
+    -DUSE_RISCV_VECTOR \
+    -fno-tree-vectorize \
+    -I"$HOME/GEM5/include" \
+    _axpy/src/main.c \
+    _axpy/src/axpy_optimized.c \
+    _axpy/src/utils.c \
+    "$HOME/GEM5/util/m5/build/riscv/out/libm5.a" \
+    -lm \
+    -o ~/TFG-GEM5/bin/axpy_vector_optimized
+```
+2: Simulación de N elementos 
+
+```bash
+# Entrar en GEM5
+cd ~/GEM5
+
+# Ejecutar AXPY vectorial optimizado
+./build/RISCV/gem5.opt \
+    -d m5out/axpy-optimized-1k \
+    configs/example/se.py \
+    --cmd=/home/dani/TFG-GEM5/bin/axpy_vector_optimized \
+    --options="1" \
+    --cpu-type=RiscvO3CPU
+
+```
+3: Extracción de estadísticas
+
+```bash
+
+cd ~/GEM5
+
+# Extraer las estadísticas del segundo bloque (ROI)
+awk '
+/Begin Simulation Statistics/ {bloque++}
+
+bloque == 2 &&
+$1 ~ /^(simInsts|system.cpu.numCycles|system.cpu.cpi|system.cpu.ipc)$/ {
+    print $1, $2
+}
+' m5out/axpy-optimized-1k/stats.txt
+
+``` 
+
 
 
 
