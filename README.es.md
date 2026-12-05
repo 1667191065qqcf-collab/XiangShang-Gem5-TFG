@@ -1,6 +1,6 @@
 ## Preparación del entorno ##
 
-[Español](README.md) | English
+Español | [English](README.md)
 
 Las carpetas `axpy/` y `saxpy/` separan las versiones **escalar**, **vectorial original** y **vectorial optimizada**. 
 
