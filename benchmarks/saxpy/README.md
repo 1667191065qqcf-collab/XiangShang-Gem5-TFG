@@ -3,7 +3,7 @@
 Español | [English](README.en.md)
 
 Float 32 bits
-Para cambiar el número de elemento: #define N 1024
+Para cambiar el número de elemento: `#define N 1024`
 
 ## 1 Simulación saxpy_scalar, vector, fixdevl (N=1024)
 ```bash
@@ -85,4 +85,4 @@ Resultados obtenidos en XiangShan-GEM5 utilizando `RiscvO3CPU`. Las tres impleme
 
 **Observaciones:** 
 
-A diferencia de axpy, la versión vectorial de saxpy sí presenta una mejora significa respecto al escalar en todos los casos. ¿PORQUE?
+A diferencia de axpy, la versión vectorial de saxpy sí presenta una mejora significa respecto al escalar en todos los casos. 
