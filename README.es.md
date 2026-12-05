@@ -31,10 +31,10 @@ Se realizaron dos modificaciones en el código fuente original de GEM5.
 Modificación 1: configs/example/se.py
 
 Añadir las siguientes líneas inmediatamente después de la creación de system:
-```bash
+`
 for cpu in system.cpu:
     cpu.enable_riscv_vector = True
-```
+`
 Modificación 2: src/arch/riscv/isa.cc
 
 Dentro de ISA::*clear()*, sustituir la inicialización de MISCREG_STATUS correspondiente al modo SE por:
