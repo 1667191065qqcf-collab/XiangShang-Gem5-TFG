@@ -1,55 +1,85 @@
-# Experimentos RVV con XiangShan-GEM5 — Trabajo de Fin de Grado
+## Preparación del entorno ##
 
-**Español** | [English](README.md)
+[English](README.md) | Español
 
-Proyecto experimental sobre la extensión vectorial de RISC-V (RVV) con el repositorio [OpenXiangShan/GEM5](https://github.com/OpenXiangShan/GEM5). Este repositorio reúne la documentación del entorno, los programas de prueba, las modificaciones realizadas, el procedimiento de simulación y los resultados preliminares.
+Las carpetas `axpy/` y `saxpy/` separan las versiones **escalar**, **vectorial original** y **vectorial optimizada**. 
 
-> **Distinción importante:** la prueba inicial CoreMark se realizó con `configs/example/kmhv3.py`. AXPY y SAXPY se ejecutaron con `configs/example/se.py` y `RiscvO3CPU` (modo SE). Estos experimentos no equivalen automáticamente a simular en modo *full-system* toda la microarquitectura Kunminghu V3.
+Rutas originales en Ubuntu VirtualBox:
+- AXPY de RiVEC: `~/riscv-vectorized-benchmark-suite/_axpy/src/`
+- SAXPY: `~/TFG-GEM5/saxpy/`
 
-## Estado de los experimentos
+## 1.Entorno utilizado ##
 
-| Experimento | Estado | Detalle |
-|---|---|---|
-| Validación de GEM5 y CoreMark | Registrado | [Fase 0](docs/phase-0-gem5-validation.es.md) |
-| Activación de RVV en modo SE | Registrado; falta recuperar parche | [Modificaciones GEM5](docs/simulator-changes.es.md) |
-| AXPY escalar frente a vectorial | Datos preliminares | [AXPY](experiments/01-axpy-comparison/README.es.md) |
-| Optimización de SAXPY (VL fuera del bucle) | Datos preliminares | [SAXPY](experiments/02-saxpy-optimization/README.es.md) |
-| Variación de LMUL | Datos preliminares | [LMUL](experiments/03-lmul-sweep/README.es.md) |
-| Variación de puertos SIMD | Datos preliminares | [Puertos SIMD](experiments/04-simd-ports/README.es.md) |
-| Fallos de caché y tamaños N | Planificado | [Caché](experiments/05-cache-analysis/README.es.md) |
+Sistema operativo: Ubuntu 24.04.4 LTS
 
-## Organización del repositorio
+Simulador: OpenXiangShan/GEM5
 
-```text
-benchmarks/       Código fuente: escalar, vectorial y optimizado
-experiments/      Objetivo, procedimiento, resultados y limitaciones
-results/          Tablas CSV de resultados
-scripts/          Ejecución de GEM5 y extracción de estadísticas
-patches/          Cambios sobre GEM5 pendientes de recuperar
-docs/             Entorno, Fase 0, modificaciones y diario de experimentos
+Commit de GEM5: 9b043af1473606dd14496068c9aa8d3f93a3ebc8
+
+Compilador cruzado RISC-V: GCC 13.3.0
+
+Modelo de CPU: RiscvO3CPU
+
+Modo de simulación: SE (Syscall Emulation)
+
+Configuración vectorial: VLEN = 128 bits, ELEN = 64 bits
+
+## 2.Habilitar RVV en modo SE ##
+
+Se realizaron dos modificaciones en el código fuente original de GEM5.
+
+Modificación 1: configs/example/se.py
+
+Añadir las siguientes líneas inmediatamente después de la creación de system:
+```bash
+for cpu in system.cpu:
+    cpu.enable_riscv_vector = True
+```
+Modificación 2: src/arch/riscv/isa.cc
+
+Dentro de ISA::*clear()*, sustituir la inicialización de MISCREG_STATUS correspondiente al modo SE por:
+``` bash 
+// SE assumes process starts with FS and VS on
+miscRegFile[MISCREG_STATUS] = (2ULL << UXL_OFFSET) |
+                              (2ULL << SXL_OFFSET) |
+                              (1ULL << FS_OFFSET) |
+                              (3ULL << VS_OFFSET);
 ```
 
-Cada documento tiene su versión en inglés y español. El código y los datos se comparten entre ambos idiomas.
+Esta modificación permitió corregir el error de *vector state is off* que se encontró durante las primeras pruebas.
 
-## Reproducción
+## 3.Recompilar GEM5 ## 
 
-1. Instalar y compilar una copia **separada** de XiangShan-GEM5.
-2. Consultar el [entorno](docs/environment.es.md) y las [modificaciones](docs/simulator-changes.es.md) para identificar la revisión exacta y los cambios RVV.
-3. Compilar el benchmark para RISC-V con la herramienta de compilación adecuada.
-4. Ejecutar mediante `scripts/run_axpy.sh` o `scripts/run_saxpy.sh`.
-5. Extraer el bloque de estadísticas correspondiente a la ROI usando `scripts/extract_stats.py`.
+Después de aplicar las modificaciones:
+```bash
+cd ~/GEM5
 
-**Estado de reproducibilidad:** faltan los archivos fuente exactos de algunas variantes, la revisión Git de GEM5 y los parches reales. Los resultados publicados son mediciones registradas en el diario, pendientes de reproducir a partir de este repositorio.
+scons build/RISCV/gem5.opt --gold-linker -j2
 
-## Primeros hallazgos
+```
 
-- En el código consultado: `VLEN = 128 bits` y `ELEN = 64 bits`.
-- CoreMark no ejecutó instrucciones vectoriales.
-- SAXPY, para N=8192, pasó de 9.324 a 4.707 ciclos tras reducir las configuraciones repetidas de VL.
-- AXPY vectorial fue mucho más lento que su versión escalar; investigaremos accesos a memoria/caché y distintos tamaños de entrada.
+## 4. Compilar la biblioteca m5ops ##
 
-Consulta el [registro de experimentos](docs/experiment-log.es.md), las [tablas de resultados](results/README.es.md) y la [versión inglesa](README.md).
+Los benchmarks utilizan *m5_reset_stats()* y *m5_dump_stats()* para medir la región de interés (ROI, Region of Interest).
 
-## Referencias
+Compilar la biblioteca estática para RISC-V:
+```bash
+cd ~/GEM5/util/m5
 
-[OpenXiangShan/GEM5](https://github.com/OpenXiangShan/GEM5). Los benchmarks proceden de proyectos externos RiVEC y ejemplos RVV; antes de incorporar código de terceros, verificaremos su licencia y versión exacta. Este repositorio aún no tiene licencia asignada.
+scons riscv.CROSS_COMPILE=riscv64-linux-gnu- build/riscv/out/libm5.a
+```
+La biblioteca generada se encuentra en:
+```bash
+~/GEM5/util/m5/build/riscv/out/libm5.a
+```
+## 5.Ejecutar los benchmarks ## 
+
+Una vez preparados GEM5 y la biblioteca m5ops, seguir las instrucciones de cada benchmark:
+
+Benchmark AXPY
+
+Benchmark SAXPY
+
+Ambos benchmarks comparan las implementaciones escalar, vectorial original y vectorial optimizada para N = 1024, 2048, 4096 y 8192 elementos.
+
+Las estadísticas de rendimiento se extraen de la ROI utilizando el archivo *stats.txt* generado por GEM5.
