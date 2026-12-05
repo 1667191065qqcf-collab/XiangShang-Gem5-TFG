@@ -1,11 +1,14 @@
 ## Workflow
 
-[Español](README.md) | English
+[Spanish](README.md) | English
 
-## ORIGINAL AXPY WITH ROI: AXPY.C
 
-AXPY source code: /home/dani/riscv-vectorized-benchmark-suite/_axpy/src/  
-Statistics output: ~/GEM5/m5out/
+## ORIGINAL AXPY WITH ROI: axpy.c
+
+AXPY source code: /home/dani/riscv-vectorized-benchmark-suite/_axpy/src/ 
+Statistics output: ~/GEM5/m5out/ 
+
+64-bit double-precision floating point
 
 Define the ROI (Region of Interest) in main.c. (Shared by the original and optimized versions)
 
@@ -54,7 +57,7 @@ riscv64-linux-gnu-gcc \
     -lm \
     -o ~/TFG-GEM5/bin/axpy_vector
 ```
-2: Simulation with different numbers of elements (N = 1024, 2048, 4096, 8192)
+2: Simulation with different numbers of elements (1024-2048-4096-8192)
 
 ```bash
 cd ~/GEM5
@@ -64,7 +67,7 @@ cd ~/GEM5
     -d m5out/axpy-scalar-recheck-1k \
     configs/example/se.py \
     --cmd=/home/dani/TFG-GEM5/bin/axpy_scalar \
-    --options="1" \ # By changing the value from 1 to 8, we analyze different N values. See: main.c
+    --options="1" \ # By changing the value from 1 to 8, we analyze the different N values. See: main.c
     --cpu-type=RiscvO3CPU
 
 # Vector simulation
@@ -75,7 +78,7 @@ cd ~/GEM5
     --options="1" \
     --cpu-type=RiscvO3CPU
 ```
-3: Statistics extraction
+3: Statistics extraction 
 
 ```bash
 cd ~/GEM5
@@ -86,10 +89,10 @@ for version in scalar vector; do
     echo "===== AXPY $version (N=1024) ====="
 
     awk '
-    # Count the GEM5 statistics blocks
+    # Count GEM5 statistics blocks
     /Begin Simulation Statistics/ { bloque++ }
 
-    # Extract the data from the second block (ROI)
+    # Extract data from the second block (ROI)
     bloque == 2 &&
     $1 ~ /^(simInsts|system.cpu.numCycles|system.cpu.cpi|system.cpu.ipc)$/ {
         print $1, $2
@@ -99,7 +102,7 @@ for version in scalar vector; do
 done
 
 ```
-## OPTIMIZED AXPY WITH ROI: Axpy_optimized.c
+## OPTIMIZED AXPY WITH ROI: axpy_optimized.c
 
 1: Compile the optimized vector version
 
@@ -123,7 +126,7 @@ riscv64-linux-gnu-gcc \
     -lm \
     -o ~/TFG-GEM5/bin/axpy_vector_optimized
 ```
-2: Simulation with N elements
+2: Simulation with N elements 
 
 ```bash
 # Enter GEM5
@@ -158,7 +161,7 @@ $1 ~ /^(simInsts|system.cpu.numCycles|system.cpu.cpi|system.cpu.ipc)$/ {
 
 ## Results Comparison Table (ROI)
 
-Results obtained using `RiscvO3CPU` in XiangShan-GEM5.
+Results obtained in XiangShan-GEM5 using `RiscvO3CPU`. 
 
 | N (elements) | Version | Instructions (`simInsts`) | Cycles (`numCycles`) | CPI | IPC |
 |---:|---|---:|---:|---:|---:|
@@ -175,10 +178,19 @@ Results obtained using `RiscvO3CPU` in XiangShan-GEM5.
 | 8,192 | Original vector | 45,083 | 115,658 | 2.565446 | 0.389796 |
 | 8,192 | Optimized vector | 40,994 | 41,175 | 1.004415 | 0.995604 |
 
-**Observations:**  
-In the original vector AXPY implementation, the vector length (VL) was configured inside the loop using the `vsetvl` instruction. This means that each time the processor executed an iteration, it recalculated and configured how many elements could be processed simultaneously. We moved this configuration outside the loop, using `vsetvlmax` to establish the maximum vector length (VLMAX) once and reuse it across all full iterations. This avoids unnecessarily repeating the same operation. For N = 8192, we reduced the number of vector configuration instructions (`VectorConfig`) from 4,096 to just 1, which reduced execution cycles from 115,658 to 41,175—a 64.4% reduction. This demonstrates that repeatedly configuring the vector length was significantly degrading AXPY performance in our simulation.
+## Performance improvement of optimized AXPY
 
-However, the optimized vector version still requires substantially more cycles than the scalar version (approximately four times as many).
+| N (elements) | Cycle reduction relative to the original vector version | Speedup relative to scalar |
+|---:|---:|---:|
+| 1024 | 64.13 % | 0.25× |
+| 2048 | 64.38 % | 0.24× |
+| 4096 | 64.67 % | 0.24× |
+| 8192 | 64.40 % | 0.26× |
 
-<img width="1119" height="769" alt="image" src="https://github.com/user-attachments/assets/add12f18-728c-4433-8ec5-62b4a26f7b82" />
+**Note:** a speedup below 1× indicates that the optimized vector version is still slower than the scalar version.
+
+**Observations:** 
+In the original vector AXPY implementation, the vector length (VL) was configured inside the loop using the vsetvl instruction. In other words, each time the processor executed an iteration, it recalculated and configured how many elements could be processed simultaneously. We moved this configuration outside the loop, using vsetvlmax to set the maximum vector length (VLMAX) once and reuse it across all full iterations. This avoids unnecessarily repeating the same operation. For N = 8192, we reduced the number of vector configuration instructions (VectorConfig) from 4096 to just 1, reducing execution cycles from 115,658 to 41,175—a 64.4% reduction. This shows that repeatedly configuring the vector length was significantly degrading AXPY performance in our simulation.
+
+However, the cycle count remains substantially higher than that of the scalar version (approximately four times as high).
 
