@@ -31,6 +31,7 @@ Se realizaron dos modificaciones en el código fuente original de GEM5.
 Modificación 1: configs/example/se.py
 
 Añadir las siguientes líneas inmediatamente después de la creación de system:
+
 `
 for cpu in system.cpu:
     cpu.enable_riscv_vector = True
@@ -38,15 +39,16 @@ for cpu in system.cpu:
 Modificación 2: src/arch/riscv/isa.cc
 
 Dentro de ISA::*clear()*, sustituir la inicialización de MISCREG_STATUS correspondiente al modo SE por:
-``` bash 
+
+`
 // SE assumes process starts with FS and VS on
 miscRegFile[MISCREG_STATUS] = (2ULL << UXL_OFFSET) |
                               (2ULL << SXL_OFFSET) |
                               (1ULL << FS_OFFSET) |
                               (3ULL << VS_OFFSET);
-```
+`
 
-Esta modificación permitió corregir el error de *vector state is off* que se encontró durante las primeras pruebas.
+Esta modificación permitió corregir el error de `vector state is off` que se encontró durante las primeras pruebas.
 
 ## 3.Recompilar GEM5 ## 
 
@@ -60,7 +62,7 @@ scons build/RISCV/gem5.opt --gold-linker -j2
 
 ## 4. Compilar la biblioteca m5ops ##
 
-Los benchmarks utilizan *m5_reset_stats()* y *m5_dump_stats()* para medir la región de interés (ROI, Region of Interest).
+Los benchmarks utilizan `m5_reset_stats()` y `m5_dump_stats()` para medir la región de interés (ROI, Region of Interest).
 
 Compilar la biblioteca estática para RISC-V:
 ```bash
@@ -76,10 +78,10 @@ La biblioteca generada se encuentra en:
 
 Una vez preparados GEM5 y la biblioteca m5ops, seguir las instrucciones de cada benchmark:
 
-Benchmark AXPY
+`Benchmark AXPY`
 
-Benchmark SAXPY
+`Benchmark SAXPY`
 
 Ambos benchmarks comparan las implementaciones escalar, vectorial original y vectorial optimizada para N = 1024, 2048, 4096 y 8192 elementos.
 
-Las estadísticas de rendimiento se extraen de la ROI utilizando el archivo *stats.txt* generado por GEM5.
+Las estadísticas de rendimiento se extraen de la ROI utilizando el archivo `stats.txt` generado por GEM5.
