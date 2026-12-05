@@ -5,8 +5,9 @@
 
 ## ORIGINAL AXPY WITH ROI: axpy.c
 
-AXPY source code: /home/dani/riscv-vectorized-benchmark-suite/_axpy/src/ 
-Statistics output: ~/GEM5/m5out/ 
+AXPY source code: `/home/dani/riscv-vectorized-benchmark-suite/_axpy/src/ `
+
+Statistics output: `~/GEM5/m5out/ `
 
 64-bit double-precision floating point
 
