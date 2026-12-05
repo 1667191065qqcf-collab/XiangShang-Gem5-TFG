@@ -3,7 +3,7 @@
 Español | [English](README.en.md)
 
 
-## AXPY ORGINA DELIMITADA CON ROI: axpy.c
+## AXPY ORGINAL DELIMITADA CON ROI: axpy.c
 
 Código fuente de AXPY: `/home/dani/riscv-vectorized-benchmark-suite/_axpy/src/ `
 
