@@ -178,13 +178,6 @@ Resultados obtenidos en XiangShan-GEM5 utilizando `RiscvO3CPU`.
 | 8.192 | Vectorial original | 45.083 | 115.658 | 2,565446 | 0,389796 |
 | 8.192 | Vectorial optimizado | 40.994 | 41.175 | 1,004415 | 0,995604 |
 
-**Observaciones:** 
-En el AXPY vectorial original, la longitud vectorial (VL) se configuraba dentro del bucle mediante la instrucción vsetvl, es decir, cada vez que el procesador ejecutaba una iteración, volvía a calcular y configurar cuántos elementos podía procesar simultáneamente. Lo que hemos hecho es sacar esa configuración fuera del bucle, utilizando vsetvlmax para establecer una vez la longitud vectorial máxima (VLMAX) y reutilizarla en todas las iteraciones completas. De esta manera, evitamos repetir innecesariamente la misma operación. Para N = 8192, hemos conseguido reducir las instrucciones de configuración vectorial (VectorConfig) de 4096 a solo 1, lo que ha permitido disminuir los ciclos de ejecución de 115.658 a 41.175, una reducción del 64,4 %. Esto demuestra que la configuración repetitiva de la longitud vectorial estaba perjudicando considerablemente el rendimiento de AXPY en nuestra simulación.
-
-Sin embargo, sigue siendo mucho mayor que los ciclos de la versión escalar (Aproximadamente 4 veces).
-
-<img width="1119" height="769" alt="image" src="https://github.com/user-attachments/assets/add12f18-728c-4433-8ec5-62b4a26f7b82" />
-
 ## Mejora de rendimiento de AXPY optimizado
 
 | N (elementos) | Reducción de ciclos respecto al vectorial original | Speedup respecto al escalar |
@@ -195,3 +188,9 @@ Sin embargo, sigue siendo mucho mayor que los ciclos de la versión escalar (Apr
 | 8192 | 64,40 % | 0,26× |
 
 **Nota:** un speedup inferior a 1× indica que la versión vectorial optimizada sigue siendo más lenta que la escalar.
+
+**Observaciones:** 
+En el AXPY vectorial original, la longitud vectorial (VL) se configuraba dentro del bucle mediante la instrucción vsetvl, es decir, cada vez que el procesador ejecutaba una iteración, volvía a calcular y configurar cuántos elementos podía procesar simultáneamente. Lo que hemos hecho es sacar esa configuración fuera del bucle, utilizando vsetvlmax para establecer una vez la longitud vectorial máxima (VLMAX) y reutilizarla en todas las iteraciones completas. De esta manera, evitamos repetir innecesariamente la misma operación. Para N = 8192, hemos conseguido reducir las instrucciones de configuración vectorial (VectorConfig) de 4096 a solo 1, lo que ha permitido disminuir los ciclos de ejecución de 115.658 a 41.175, una reducción del 64,4 %. Esto demuestra que la configuración repetitiva de la longitud vectorial estaba perjudicando considerablemente el rendimiento de AXPY en nuestra simulación.
+
+Sin embargo, sigue siendo mucho mayor que los ciclos de la versión escalar (Aproximadamente 4 veces).
+
