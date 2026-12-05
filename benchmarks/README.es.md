@@ -57,9 +57,6 @@ cd ~/GEM5
 scons build/RISCV/gem5.opt --gold-linker -j2
 
 ```
-## 4.Compilar la biblioteca m5ops ## 
-
-
 
 ## 4. Compilar la biblioteca m5ops ##
 
