@@ -190,6 +190,7 @@ Results obtained in XiangShan-GEM5 using `RiscvO3CPU`.
 **Note:** a speedup below 1× indicates that the optimized vector version is still slower than the scalar version.
 
 **Observations:** 
+
 In the original vector AXPY implementation, the vector length (VL) was configured inside the loop using the vsetvl instruction. In other words, each time the processor executed an iteration, it recalculated and configured how many elements could be processed simultaneously. We moved this configuration outside the loop, using vsetvlmax to set the maximum vector length (VLMAX) once and reuse it across all full iterations. This avoids unnecessarily repeating the same operation. For N = 8192, we reduced the number of vector configuration instructions (VectorConfig) from 4096 to just 1, reducing execution cycles from 115,658 to 41,175—a 64.4% reduction. This shows that repeatedly configuring the vector length was significantly degrading AXPY performance in our simulation.
 
 However, the cycle count remains substantially higher than that of the scalar version (approximately four times as high).
