@@ -28,7 +28,7 @@ Configuración vectorial: VLEN = 128 bits, ELEN = 64 bits
 
 Se realizaron dos modificaciones en el código fuente original de GEM5.
 
-Modificación 1: *configs/example/se.py*
+Modificación 1: `configs/example/se.py`
 
 Añadir las siguientes líneas inmediatamente después de la creación de system:
 
@@ -37,17 +37,17 @@ for cpu in system.cpu:
     cpu.enable_riscv_vector = True
 `
 
-Modificación 2: *src/arch/riscv/isa.cc*
+Modificación 2: `src/arch/riscv/isa.cc`
 
-Dentro de ISA::*clear()*, sustituir la inicialización de MISCREG_STATUS correspondiente al modo SE por:
+Dentro de ISA::`clear()`, sustituir la inicialización de `MISCREG_STATUS` correspondiente al modo SE por:
 
-`
+```bash
 // SE assumes process starts with FS and VS on
 miscRegFile[MISCREG_STATUS] = (2ULL << UXL_OFFSET) |
                               (2ULL << SXL_OFFSET) |
                               (1ULL << FS_OFFSET) |
                               (3ULL << VS_OFFSET);
-`
+```
 
 Esta modificación permitió corregir el error de `vector state is off` que se encontró durante las primeras pruebas.
 
