@@ -185,4 +185,13 @@ Sin embargo, sigue siendo mucho mayor que los ciclos de la versión escalar (Apr
 
 <img width="1119" height="769" alt="image" src="https://github.com/user-attachments/assets/add12f18-728c-4433-8ec5-62b4a26f7b82" />
 
+## Mejora de rendimiento de AXPY optimizado
 
+| N (elementos) | Reducción de ciclos respecto al vectorial original | Speedup respecto al escalar |
+|---:|---:|---:|
+| 1024 | 64,13 % | 0,25× |
+| 2048 | 64,38 % | 0,24× |
+| 4096 | 64,67 % | 0,24× |
+| 8192 | 64,40 % | 0,26× |
+
+**Nota:** un speedup inferior a 1× indica que la versión vectorial optimizada sigue siendo más lenta que la escalar.
