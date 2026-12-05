@@ -71,3 +71,12 @@ Resultados obtenidos en XiangShan-GEM5 utilizando `RiscvO3CPU`. Las tres impleme
 | 8.192 | Escalar original | 57.355 | 9.777 | 0,170465 | 5,866319 | 0 |
 | 8.192 | Vectorial original | 2.571 | 9.324 | 3,626604 | 0,275740 | 256 |
 | 8.192 | Vectorial optimizado (`fixedvl`) | 2.081 | 4.707 | 2,261893 | 0,442107 | 1 |
+
+## Mejora de rendimiento de SAXPY optimizado
+
+| N (elementos) | Reducción de ciclos respecto al vectorial original | Speedup respecto al escalar |
+|---:|---:|---:|
+| 1.024 | 48,14 % | 2,16× |
+| 2.048 | 49,43 % | 2,16× |
+| 4.096 | 57,01 % | 2,50× |
+| 8.192 | 49,52 % | 2,08× |
