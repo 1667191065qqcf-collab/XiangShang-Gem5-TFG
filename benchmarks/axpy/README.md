@@ -5,8 +5,9 @@ Español | [English](README.en.md)
 
 ## AXPY ORGINA DELIMITADA CON ROI: axpy.c
 
-Código fuente de AXPY: /home/dani/riscv-vectorized-benchmark-suite/_axpy/src/ 
-Resultado de las estadísticas: ~/GEM5/m5out/ 
+Código fuente de AXPY: `/home/dani/riscv-vectorized-benchmark-suite/_axpy/src/ `
+
+Resultado de las estadísticas: `~/GEM5/m5out/ `
 
 Double 64 bits
 
