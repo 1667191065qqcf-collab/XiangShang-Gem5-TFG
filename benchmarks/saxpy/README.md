@@ -1,5 +1,7 @@
 ## FLUJO DE TRABAJO
 
+Español | [English](README.en.md)
+
 Float 32 bits
 Para cambiar el número de elemento: #define N 1024
 
