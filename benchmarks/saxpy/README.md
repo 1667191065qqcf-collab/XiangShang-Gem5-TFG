@@ -82,3 +82,6 @@ Resultados obtenidos en XiangShan-GEM5 utilizando `RiscvO3CPU`. Las tres impleme
 | 2.048 | 49,43 % | 2,16× |
 | 4.096 | 57,01 % | 2,50× |
 | 8.192 | 49,52 % | 2,08× |
+
+*Observación*
+A diferencia de axpy, la versión vectorial de saxpy sí presenta una mejora significa respecto al escalar en todos los casos. ¿PORQUE?
