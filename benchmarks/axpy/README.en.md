@@ -1,6 +1,6 @@
 ## Workflow
 
-[Spanish](README.md) | English
+[Español](README.md) | English
 
 
 ## ORIGINAL AXPY WITH ROI: axpy.c
