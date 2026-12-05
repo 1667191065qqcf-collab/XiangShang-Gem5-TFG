@@ -1,55 +1,85 @@
-# XiangShan-GEM5 RVV Experiments — Undergraduate Thesis
+## Environment Setup ##
 
-**English** | [Español](README.es.md)
+[Español](README.es.md) | English
 
-Experiments with the RISC-V Vector Extension (RVV) using the [OpenXiangShan/GEM5](https://github.com/OpenXiangShan/GEM5) fork. This repository documents the simulation environment, benchmark source code, methodology, simulator changes, and preliminary measurements for an undergraduate thesis (TFG).
+The `axpy/` and `saxpy/` directories separate the **scalar**, **original vector**, and **optimized vector** implementations. 
 
-> **Important scope distinction:** CoreMark was tested with `configs/example/kmhv3.py`. AXPY and SAXPY benchmarks were run with `configs/example/se.py` and `RiscvO3CPU` (syscall-emulation mode). These SE measurements are **not** automatically a validated full-system simulation of the complete XiangShan Kunminghu V3 microarchitecture.
+Original paths in Ubuntu VirtualBox:
+- RiVEC AXPY: `~/riscv-vectorized-benchmark-suite/_axpy/src/`
+- SAXPY: `~/TFG-GEM5/saxpy/`
 
-## Current studies
+## 1. Environment Used ##
 
-| Experiment | Status | Documentation |
-|---|---|---|
-| Initial GEM5 and CoreMark validation | Recorded | [Phase 0](docs/phase-0-gem5-validation.md) |
-| RVV enablement in SE mode | Recorded; patch pending verification | [Simulator changes](docs/simulator-changes.md) |
-| AXPY scalar vs. RVV | Preliminary measurements | [AXPY](experiments/01-axpy-comparison/README.md) |
-| SAXPY VL-hoisting optimization | Preliminary measurements | [SAXPY](experiments/02-saxpy-optimization/README.md) |
-| SAXPY LMUL sweep | Preliminary measurements | [LMUL](experiments/03-lmul-sweep/README.md) |
-| SIMD-related issue-port experiment | Preliminary measurements | [SIMD ports](experiments/04-simd-ports/README.md) |
-| Cache misses and varying input size N | Planned | [Cache study](experiments/05-cache-analysis/README.md) |
+Operating system: Ubuntu 24.04.4 LTS
 
-## Structure
+Simulator: OpenXiangShan/GEM5
 
-```text
-benchmarks/       Workload source code: scalar, vector, optimized
-experiments/      Experimental question, setup, results, limitations
-results/          Reviewed CSV summaries
-scripts/          GEM5 run helpers and statistics extraction
-patches/          Changes to the GEM5 source (pending capture from VM)
-docs/             Environment, Phase 0, simulator modifications, lab log
+GEM5 commit: 9b043af1473606dd14496068c9aa8d3f93a3ebc8
+
+RISC-V cross-compiler: GCC 13.3.0
+
+CPU model: RiscvO3CPU
+
+Simulation mode: SE (Syscall Emulation)
+
+Vector configuration: VLEN = 128 bits, ELEN = 64 bits
+
+## 2. Enable RVV in SE Mode ##
+
+Two modifications were made to the original GEM5 source code.
+
+Modification 1: configs/example/se.py
+
+Add the following lines immediately after `system` is created:
+```bash
+for cpu in system.cpu:
+    cpu.enable_riscv_vector = True
+```
+Modification 2: src/arch/riscv/isa.cc
+
+In ISA::*clear()*, replace the initialization of MISCREG_STATUS for SE mode with:
+``` bash 
+// SE assumes process starts with FS and VS on
+miscRegFile[MISCREG_STATUS] = (2ULL << UXL_OFFSET) |
+                              (2ULL << SXL_OFFSET) |
+                              (1ULL << FS_OFFSET) |
+                              (3ULL << VS_OFFSET);
 ```
 
-All explanatory pages have a Spanish version named `*.es.md`. Scripts, sources and measurements are language-independent and are **not** duplicated.
+This modification resolved the *vector state is off* error encountered during the initial tests.
 
-## Reproducing an experiment
+## 3. Rebuild GEM5 ## 
 
-1. Obtain and build a compatible **separate** XiangShan-GEM5 checkout.
-2. Follow [Environment](docs/environment.md) and [Simulator changes](docs/simulator-changes.md) to identify the exact revision and RVV changes.
-3. Build the appropriate RISC-V benchmark with a compatible cross-compiler.
-4. Run its executable through `scripts/run_axpy.sh` or `scripts/run_saxpy.sh`.
-5. Extract an ROI statistics block with `scripts/extract_stats.py`. Confirm that the selected block actually encloses the workload.
+After applying the modifications:
+```bash
+cd ~/GEM5
 
-**Reproducibility status:** the exact upstream GEM5 commit, benchmark source snapshots, build commands and some simulator patches still need to be recovered from the original Ubuntu VM. The recorded CSV figures must not be presented as independently reproduced from this repository yet.
+scons build/RISCV/gem5.opt --gold-linker -j2
 
-## Starting observations
+```
 
-- The inspected source defined `VLEN = 128 bits` and `ELEN = 64 bits`.
-- Initial CoreMark validation did **not** execute RVV instructions.
-- In the recorded SAXPY experiment at N=8192, reducing repeated VL configurations coincided with a change from **9,324 to 4,707 simulated cycles**.
-- AXPY RVV was substantially slower than scalar in the original experiment. Investigating memory/cache behavior and input-size scaling is planned.
+## 4. Build the m5ops Library ##
 
-See [Experiment log](docs/experiment-log.md), [Results](results/README.md), and [Spanish README](README.es.md).
+The benchmarks use *m5_reset_stats()* and *m5_dump_stats()* to measure the region of interest (ROI).
 
-## Upstream projects
+Build the static library for RISC-V:
+```bash
+cd ~/GEM5/util/m5
 
-[OpenXiangShan/GEM5](https://github.com/OpenXiangShan/GEM5). Benchmarks derive from external RiVEC and RVV example sources; their exact upstream revisions and redistribution conditions must be verified before copying third-party source files here. No license has been assigned to this repository yet.
+scons riscv.CROSS_COMPILE=riscv64-linux-gnu- build/riscv/out/libm5.a
+```
+The generated library is located at:
+```bash
+~/GEM5/util/m5/build/riscv/out/libm5.a
+```
+## 5. Run the Benchmarks ## 
+
+Once GEM5 and the m5ops library are ready, follow the instructions for each benchmark:
+
+Benchmark AXPY
+
+Benchmark SAXPY
+
+Both benchmarks compare the scalar, original vector, and optimized vector implementations for N = 1024, 2048, 4096, and 8192 elements.
+
+Performance statistics are extracted from the ROI using the *stats.txt* file generated by GEM5.
