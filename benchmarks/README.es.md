@@ -24,7 +24,7 @@ Modo de simulación: SE (Syscall Emulation)
 
 Configuración vectorial: VLEN = 128 bits, ELEN = 64 bits
 
-## 2.Habilitar RRV en modo SE ##
+## 2.Habilitar RVV en modo SE ##
 
 Se realizaron dos modificaciones en el código fuente original de GEM5.
 
